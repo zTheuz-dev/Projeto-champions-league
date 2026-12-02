@@ -55,16 +55,13 @@ export const deletePlayerService = async (id: number) => {
 }
 
 export const updatePlayerService = async (id: number, bodyValues: StatisticsModel) => {
-
-    const data = await findAndModifyPlayer(id, bodyValues);
-    let response = null;
-
-  if (Object.keys(bodyValues).length !== 0) {
-    response= await badRequest();
-    }else {
-    response = await ok(data);
-    }
-      return response;
+  // Valida antes de alterar: corpo vazio é requisição inválida
+  if (Object.keys(bodyValues).length === 0) {
+    return badRequest();
   }
-  
 
+  await findAndModifyPlayer(id, bodyValues);
+  const updatedPlayer = await findPlayerById(id);
+
+  return updatedPlayer ? ok(updatedPlayer) : noContent();
+}
